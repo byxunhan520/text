@@ -1,13 +1,20 @@
 # text UI
 
-- `rlin_ui.lua`：纯 UI + 结尾扩展加载器
-- `sa_extensions.lua`：SA 功能扩展（分类、移速、高跳、战斗）
-
-## 用法
+## 单链接（推荐）
 
 ```lua
-getgenv().RlinExtensionURL = "https://raw.githubusercontent.com/byxunhan520/text/main/sa_extensions.lua"
-loadstring(game:HttpGet("https://raw.githubusercontent.com/byxunhan520/text/main/rlin_ui.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/byxunhan520/text/main/text.lua"))()
 ```
 
-或先执行 `rlin_ui.lua`，再单独执行 `sa_extensions.lua`。
+`text.lua` 会自动加载 UI 和 SA 功能扩展。
+
+如果 raw 被墙，用 jsDelivr：
+
+```lua
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/byxunhan520/text@main/text.lua"))()
+```
+
+## 文件
+- `text.lua`：单链接总入口
+- `rlin_ui.lua`：UI + 控件
+- `sa_extensions.lua`：SA 功能扩展
