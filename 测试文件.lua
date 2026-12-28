@@ -2,7 +2,8 @@
 local repo = "https://raw.githubusercontent.com/byxunhan520/text/main/"
 local G = (getgenv and getgenv()) or _G
 local function log(...)
-    pcall(function() print("[test]", ...) end)
+    local args = { ... }
+    pcall(function() print("[test]", table.unpack(args)) end)
 end
 local function fetch(name)
     local ok, src = pcall(function() return game:HttpGet(repo .. name) end)
