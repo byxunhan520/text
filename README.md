@@ -1,34 +1,27 @@
 # text UI
 
-## 一个链接直接用
-
+## 单链接（UI + 控件 + 功能）
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/byxunhan520/text/main/text.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/byxunhan520/text/main/text.lua"))()
 ```
 
-如果 raw 被墙：
-
-```lua
-loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/byxunhan520/text@main/text.lua"))()
-```
-
-## 文件
-- `text.lua`：单链接总入口（加载 UI、SA 扩展、Library 兼容层）
-- `rlin_ui.lua`：纯 UI + 控件（外部调用）
-- `sa_extensions.lua`：SA 功能扩展（分类、移速、高跳、战斗、自瞄、自动开火、人物透视等）
-- `Library.lua`：Obsidian 风格 API 兼容层
-- `addons/ThemeManager.lua` / `addons/SaveManager.lua`：兼容占位
-
-## Obsidian 风格调用示例
-
+## 用 Library 风格加控件
 ```lua
 local repo = "https://raw.githubusercontent.com/byxunhan520/text/main/"
-getgenv().RlinExtensionURL = repo .. "sa_extensions.lua"
-local Rlin = loadstring(game:HttpGet(repo .. "rlin_ui.lua"))()
-local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local Library = loadstring(game:HttpGet(repo .. "text.lua"))()
 local Window = Library:CreateWindow({ Title = "text" })
-local Tabs = { Main = Window:AddTab("Main", "user") }
-local Group = Tabs.Main:AddLeftGroupbox("Attack")
-Group:AddToggle("MyToggle", { Text = "Enable", Callback = function(v) print(v) end })
-Group:AddSlider("MySlider", { Text = "Speed", Default = 10, Min = 1, Max = 100 })
+local Tab = Window:AddTab("主页面")
+local Group = Tab:AddLeftGroupbox("功能")
+Group:AddToggle("MyToggle", { Text = "开关", Callback = function(v) print(v) end })
+Group:AddSlider("MySlider", { Text = "速度", Default = 10, Min = 1, Max = 100 })
+Group:AddButton("按钮", function() end)
 ```
+
+`Library` 只是调用风格适配层，底层仍调用 `rlin_ui.lua` 的 `AddModule` / 设置控件 / `State`。
+
+## 文件
+- `text.lua`：单链接入口
+- `rlin_ui.lua`：纯 UI
+- `Library.lua`：控件调用层
+- `sa_extensions.lua`：SA 功能扩展
+- `example.lua`：Library 调用示例

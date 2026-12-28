@@ -259,26 +259,5 @@ function Group:AddKeyPicker(id, opts)
     return { SetValue = function(_, v) obj.Value = tostring(v) end, GetValue = function() return obj.Value end }
 end
 
--- ---------------------------------------------------------------------------
--- ThemeManager / SaveManager compatible helpers
--- ---------------------------------------------------------------------------
-Library.ThemeManager = {
-    SetLibrary = function(_, lib) end,
-    SetFolder = function(_, folder) end,
-    AddThemeOptions = function(_, tabs) end,
-    SetTheme = function(_, theme) end,
-}
-Library.SaveManager = {
-    SetLibrary = function(_, lib) end,
-    IgnoreThemeSettings = function() end,
-    SetIgnoreIndexes = function() end,
-    SetFolder = function(_, folder) end,
-    SetSubFolder = function(_, folder) end,
-    BuildConfigSection = function(_, tabs) end,
-    LoadAutoloadConfig = function() end,
-    Save = function() pcall(function() Rlin.State:Save() end) end,
-    Load = function() pcall(function() Rlin.State:Load() end) end,
-}
-
 G.Library = Library
 return Library
