@@ -4,5 +4,6 @@ local BASE = "https://raw.githubusercontent.com/byxunhan520/text/main/"
 local g = (getgenv and getgenv()) or _G
 g.RlinExtensionURL = BASE .. "sa_extensions.lua"
 local Rlin = loadstring(game:HttpGet(BASE .. "rlin_ui.lua"))()
+if type(Rlin) == "table" then g.Rlin = Rlin end
 g.Library = loadstring(game:HttpGet(BASE .. "Library.lua"))()
 return g.Library
