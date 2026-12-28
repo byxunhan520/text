@@ -5753,6 +5753,8 @@ else
 end
 
 -- sa_extensions.lua — pure UI external extension (no SA UI / no SA controls)
+local __extG = (getgenv and getgenv()) or _G
+if type(Rlin) ~= "table" then Rlin = __extG.Rlin end
 if type(Rlin) ~= "table" then return end
 
 -- Categories (the pure UI starts with an empty category list).
