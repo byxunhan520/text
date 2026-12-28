@@ -21,6 +21,7 @@ Library.ShowToggleFrameInKeybinds = true
 Library.ForceCheckbox = false
 
 local moduleSeq = 0
+local tabSeq = 0
 local settingCallbacks = {}
 local groupModules = {}
 
@@ -96,7 +97,9 @@ end
 
 function Window:AddTab(name, icon, desc)
     local label = tostring(name or "Tab")
-    local id = string.upper(sanitize(label))
+    -- ASCII-safe stable id; Chinese labels are preserved separately.
+    tabSeq = tabSeq + 1
+    local id = "TAB_" .. tostring(tabSeq)
     pcall(function()
         local cats = Rlin.GetCategories and Rlin.GetCategories() or Rlin.Categories or {}
         local found = false
