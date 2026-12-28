@@ -6149,3 +6149,125 @@ pcall(function()
         end
     end)
 end)
+
+-- ===== Extra render feature: 人物透视 (ESP) =====
+pcall(function()
+    Rlin.AddModule({
+        id = "ESP", name = "人物透视", desc = "名字 / 血量 / 距离 / 方框高亮",
+        category = "RENDER", defaultOn = false,
+        settings = {
+            { type = "slider", key = "最大距离", min = 50, max = 2000, step = 50, def = 500 },
+            { type = "toggle", key = "显示名字", def = true },
+            { type = "toggle", key = "显示血量", def = true },
+            { type = "toggle", key = "显示距离", def = true },
+            { type = "toggle", key = "区分队伍", def = true },
+        },
+    })
+    local gui = nil
+    local cache = {}
+    local last = 0
+    local function getGui()
+        if not gui or not gui.Parent then
+            gui = Instance.new("ScreenGui")
+            gui.Name = "text_esp"
+            gui.ResetOnSpawn = false
+            gui.IgnoreGuiInset = true
+            gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+            pcall(function() gui.Parent = game:GetService("CoreGui") end)
+            if not gui.Parent then pcall(function() gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") end) end
+        end
+        return gui
+    end
+    local function cleanOne(pl, ent)
+        pcall(function() if ent.bg then ent.bg:Destroy() end end)
+        pcall(function() if ent.hl then ent.hl:Destroy() end end)
+        cache[pl] = nil
+    end
+    local function clearAll()
+        for pl, ent in pairs(cache) do cleanOne(pl, ent) end
+        cache = {}
+        if gui then pcall(function() gui:Destroy() end) gui = nil end
+    end
+    local function step()
+        if not Rlin.State:IsEnabled("ESP") then clearAll(); return end
+        local now = os.clock()
+        if now - last < 0.15 then return end
+        last = now
+        local lp = game:GetService("Players").LocalPlayer
+        local maxd = tonumber(Rlin.State:GetSetting("ESP", "最大距离")) or 500
+        local showName = Rlin.State:GetSetting("ESP", "显示名字") == true
+        local showHp = Rlin.State:GetSetting("ESP", "显示血量") == true
+        local showDist = Rlin.State:GetSetting("ESP", "显示距离") == true
+        local teamCheck = Rlin.State:GetSetting("ESP", "区分队伍") == true
+        local g = getGui()
+        local keep = {}
+        local myRoot = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+        if not myRoot then clearAll(); return end
+        for _, pl in ipairs(game:GetService("Players"):GetPlayers()) do
+            if pl ~= lp and pl.Character then
+                local head = pl.Character:FindFirstChild("Head")
+                local hum = pl.Character:FindFirstChildOfClass("Humanoid")
+                local root = pl.Character:FindFirstChild("HumanoidRootPart")
+                if head and hum and root then
+                    local dist = (root.Position - myRoot.Position).Magnitude
+                    if dist <= maxd then
+                        keep[pl] = true
+                        local ent = cache[pl]
+                        if not ent or ent.head ~= head then
+                            if ent then cleanOne(pl, ent) end
+                            local hl = Instance.new("Highlight")
+                            hl.Name = "text_esp_hl"
+                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                            hl.FillTransparency = 0.72
+                            hl.OutlineTransparency = 0.1
+                            hl.Parent = pl.Character
+                            local bg = Instance.new("BillboardGui")
+                            bg.Name = "text_esp_bg"
+                            bg.AlwaysOnTop = true
+                            bg.Size = UDim2.fromOffset(160, 54)
+                            bg.StudsOffset = Vector3.new(0, 2.2, 0)
+                            bg.Parent = head
+                            local label = Instance.new("TextLabel")
+                            label.BackgroundTransparency = 1
+                            label.Size = UDim2.new(1, 0, 1, 0)
+                            label.Font = Enum.Font.BuilderSansBold
+                            label.TextScaled = true
+                            label.RichText = true
+                            label.TextColor3 = Color3.fromRGB(255, 255, 255)
+                            label.TextStrokeTransparency = 0.4
+                            label.Parent = bg
+                            ent = { head = head, bg = bg, hl = hl, label = label }
+                            cache[pl] = ent
+                        end
+                        local teamColor = false
+                        pcall(function() teamColor = teamCheck and pl.Team == lp.Team end)
+                        if ent.hl then
+                            ent.hl.FillColor = teamColor and Color3.fromRGB(90, 170, 255) or Color3.fromRGB(255, 90, 90)
+                            ent.hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                            ent.hl.Enabled = true
+                        end
+                        local lines = {}
+                        if showName then lines[#lines + 1] = pl.DisplayName or pl.Name end
+                        if showHp then lines[#lines + 1] = string.format("HP %d/%d", math.floor(hum.Health), math.floor(hum.MaxHealth)) end
+                        if showDist then lines[#lines + 1] = string.format("%dm", math.floor(dist)) end
+                        if ent.label then ent.label.Text = table.concat(lines, "  ") end
+                    end
+                end
+            end
+        end
+        for pl, ent in pairs(cache) do
+            if not keep[pl] then cleanOne(pl, ent) end
+        end
+    end
+    local rs = (Rlin._ and Rlin._.RunService) or Rlin.RunService
+    if rs and type(rs.RenderStepped) == "table" and type(rs.RenderStepped.Connect) == "function" then
+        rs.RenderStepped:Connect(function() pcall(step) end)
+    elseif Rlin._ and type(Rlin._.connect) == "function" then
+        Rlin._.connect(rs.RenderStepped, function() pcall(step) end)
+    end
+    if Rlin.State and type(Rlin.State.AddListener) == "function" then
+        Rlin.State:AddListener(function(reason, id)
+            if reason == "toggle" and id == "ESP" and not Rlin.State:IsEnabled("ESP") then clearAll() end
+        end)
+    end
+end)
