@@ -17981,6 +17981,8 @@ end
 
 -- ===== external extension loader (UI core untouched) =====
 pcall(function()
+    local __g = (getgenv and getgenv()) or _G
+    if type(__g) == "table" and __g.RlinDisableExtension then return end
     local paths = { "sa_extensions.lua", "/sdcard/Delta/Workspace/sa_extensions.lua", "/storage/emulated/0/奈涵/sa_extensions.lua" }
     local src = nil
     if type(readfile) == "function" then

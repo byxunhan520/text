@@ -24,6 +24,7 @@ local function runFile(name)
     return res
 end
 log("start")
+G.RlinDisableExtension = true
 runFile("rlin_ui.lua")
 local Rlin = G.Rlin or _G.Rlin
 if type(Rlin) ~= "table" then
