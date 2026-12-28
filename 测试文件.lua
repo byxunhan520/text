@@ -1,25 +1,39 @@
 -- 测试文件.lua — 外部脚本：链接加载 text UI + Library，用 Library 格式加功能
 local repo = "https://raw.githubusercontent.com/byxunhan520/text/main/"
 local G = (getgenv and getgenv()) or _G
-print("[test] loading text UI ...")
-
--- Run the UI; some executors do not return values from loadstring, so read the
--- exported Rlin from getgenv as a fallback.
-loadstring(game:HttpGet(repo .. "rlin_ui.lua"))()
+local function log(...)
+    pcall(function() print("[test]", ...) end)
+end
+local function fetch(name)
+    local ok, src = pcall(function() return game:HttpGet(repo .. name) end)
+    if not ok or type(src) ~= "string" or #src < 20 then
+        warn("[test] N/A fetch " .. tostring(name) .. " " .. tostring(src))
+        return nil
+    end
+    log("fetched", name, #src)
+    return src
+end
+local function runFile(name)
+    local src = fetch(name)
+    if not src then return nil end
+    local fn, err = loadstring(src, name)
+    if not fn then warn("[test] compile fail " .. name .. ": " .. tostring(err)) return nil end
+    local ok, res = pcall(fn)
+    if not ok then warn("[test] run fail " .. name .. ": " .. tostring(res)) return nil end
+    return res
+end
+log("start")
+runFile("rlin_ui.lua")
 local Rlin = G.Rlin or _G.Rlin
 if type(Rlin) ~= "table" then
-    warn("[test] Rlin export not found; UI loaded but external controls cannot start")
+    warn("[test] UI loaded but Rlin export not found")
     return
 end
 G.Rlin = Rlin
-
-local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
-if type(Library) ~= "table" then
-    warn("[test] Library.lua failed to load")
-    return
-end
+local Library = runFile("Library.lua")
+if type(Library) ~= "table" then warn("[test] Library not loaded") return end
 G.Library = Library
-print("[test] UI + Library loaded")
+log("UI+Library ok; modules=" .. tostring(#Rlin.ModuleDefs))
 
 local Window = Library:CreateWindow({ Title = "text", Footer = "test" })
 local Tabs = {
@@ -241,4 +255,4 @@ Services.RunService.RenderStepped:Connect(function(dt)
 end)
 
 Library:Notify({ Title = "text 测试文件", Description = "移动/渲染/战斗功能已加载", Time = 4 })
-print("[test] controls created; modules = " .. tostring(#Rlin.ModuleDefs))
+log("controls created; modules=" .. tostring(#Rlin.ModuleDefs))
