@@ -1,7 +1,8 @@
 -- 用 Library 控件调用风格创建测试分组
+local BASE = "https://raw.githubusercontent.com/byxunhan520/text/main/"
 local Library = getgenv().Library
 if type(Library) ~= "table" then
-    Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/byxunhan520/text/main/Library.lua"))()
+    Library = loadstring(game:HttpGet(BASE .. "text.lua"))()
 end
 local Window = Library:CreateWindow({ Title = "text" })
 local Main = Window:AddTab("测试", "user", "Library 控件测试")
